@@ -1,0 +1,589 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SPECIMEN ANALYSIS 2099 · Pickle Bioassay Lab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0e14;
+    --bg-2: #0f1419;
+    --panel: #131a23;
+    --panel-2: #1a2330;
+    --border: #1f2b3a;
+    --border-bright: #2e4159;
+    --ink: #c4d2e0;
+    --ink-dim: #6b7d92;
+    --acid: #b6ff5c;
+    --dill: #84cc16;
+    --warn: #ffb13d;
+    --crit: #ff5c5c;
+    --brine: #38bdf8;
+    --vinegar: #c084fc;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'JetBrains Mono', monospace;
+    background: var(--bg);
+    color: var(--ink);
+    min-height: 100vh;
+    background-image:
+      linear-gradient(rgba(45,65,89,0.06) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(45,65,89,0.06) 1px, transparent 1px);
+    background-size: 32px 32px;
+  }
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 24px;
+    border-bottom: 1px solid var(--border-bright);
+    background: var(--bg-2);
+    font-size: 11px;
+    letter-spacing: 0.15em;
+  }
+  .topbar .left { display: flex; align-items: center; gap: 18px; }
+  .topbar .dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: var(--acid);
+    box-shadow: 0 0 12px var(--acid);
+    animation: pulse 2s ease-in-out infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.3; }
+  }
+  .topbar .id { color: var(--acid); }
+  .topbar .right { color: var(--ink-dim); display: flex; gap: 18px; }
+  .topbar .right span::before { content: '· '; opacity: 0.4; }
+  .topbar .right span:first-child::before { content: ''; }
+
+  main {
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 32px 24px;
+    display: grid;
+    grid-template-columns: 280px 1fr;
+    gap: 24px;
+  }
+  @media (max-width: 900px) { main { grid-template-columns: 1fr; } }
+
+  .panel {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+  }
+  .panel-head {
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border);
+    background: var(--panel-2);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    color: var(--ink-dim);
+    text-transform: uppercase;
+  }
+  .panel-head .tag {
+    color: var(--acid);
+    font-weight: 700;
+  }
+  .panel-body { padding: 16px; }
+
+  /* Sidebar */
+  .sidebar .meta-grid {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 6px 14px;
+    font-size: 12px;
+    margin-bottom: 20px;
+  }
+  .sidebar .meta-grid dt { color: var(--ink-dim); }
+  .sidebar .meta-grid dd { color: var(--ink); }
+  .sidebar h3 {
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    color: var(--ink-dim);
+    margin: 20px 0 8px;
+    text-transform: uppercase;
+  }
+  .specimen-list { display: flex; flex-direction: column; gap: 4px; }
+  .specimen {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 10px;
+    border: 1px solid transparent;
+    border-radius: 3px;
+    cursor: pointer;
+    font-size: 12px;
+    transition: all 0.15s;
+  }
+  .specimen:hover { background: var(--panel-2); border-color: var(--border-bright); }
+  .specimen.active { background: var(--panel-2); border-color: var(--acid); }
+  .specimen .id { color: var(--acid); width: 50px; }
+  .specimen .name { flex: 1; color: var(--ink); }
+  .specimen .score { color: var(--brine); font-weight: 700; }
+
+  /* Main column */
+  .header-row {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    margin-bottom: 20px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--border);
+  }
+  .header-row h1 {
+    font-size: 28px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    color: var(--ink);
+  }
+  .header-row .sub {
+    color: var(--ink-dim);
+    font-size: 12px;
+    margin-top: 4px;
+  }
+  .header-row .v {
+    text-align: right;
+  }
+  .header-row .v .big {
+    font-size: 48px;
+    color: var(--acid);
+    line-height: 1;
+  }
+  .header-row .v .lbl {
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    color: var(--ink-dim);
+    margin-top: 4px;
+  }
+
+  /* Metric grid */
+  .metrics {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin-bottom: 24px;
+  }
+  @media (max-width: 640px) { .metrics { grid-template-columns: repeat(2, 1fr); } }
+  .metric {
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    padding: 12px 14px;
+  }
+  .metric .lbl {
+    font-size: 9px;
+    letter-spacing: 0.2em;
+    color: var(--ink-dim);
+    text-transform: uppercase;
+  }
+  .metric .val {
+    font-size: 24px;
+    color: var(--acid);
+    font-weight: 700;
+    margin: 4px 0 2px;
+  }
+  .metric .unit { font-size: 11px; color: var(--ink-dim); }
+  .metric .bar {
+    height: 3px;
+    background: var(--border);
+    margin-top: 10px;
+    position: relative;
+    overflow: hidden;
+  }
+  .metric .bar::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    width: var(--w, 50%);
+    background: var(--acid);
+  }
+
+  /* Waveform / waveform panel */
+  .waveform-panel { margin-bottom: 24px; }
+  .waveform {
+    height: 120px;
+    background:
+      linear-gradient(180deg, transparent 0%, rgba(182,255,92,0.06) 100%),
+      var(--bg-2);
+    border: 1px solid var(--border);
+    position: relative;
+    overflow: hidden;
+  }
+  .waveform svg { width: 100%; height: 100%; display: block; }
+  .waveform-labels {
+    display: flex;
+    justify-content: space-between;
+    padding: 6px 4px 0;
+    font-size: 10px;
+    color: var(--ink-dim);
+    letter-spacing: 0.1em;
+  }
+
+  /* Specimen table */
+  table.specimens {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+  }
+  table.specimens thead th {
+    text-align: left;
+    padding: 10px 8px;
+    border-bottom: 1px solid var(--border-bright);
+    font-size: 10px;
+    letter-spacing: 0.15em;
+    color: var(--ink-dim);
+    text-transform: uppercase;
+    font-weight: 500;
+  }
+  table.specimens tbody td {
+    padding: 10px 8px;
+    border-bottom: 1px solid var(--border);
+  }
+  table.specimens tbody tr { cursor: pointer; }
+  table.specimens tbody tr:hover { background: var(--panel-2); }
+  table.specimens tbody tr.selected { background: rgba(182,255,92,0.08); }
+  .cell-bar {
+    height: 4px;
+    background: var(--border);
+    position: relative;
+    border-radius: 2px;
+    overflow: hidden;
+  }
+  .cell-bar::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    width: var(--w, 50%);
+    background: var(--c, var(--acid));
+  }
+  .badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border: 1px solid var(--border-bright);
+    border-radius: 2px;
+    font-size: 10px;
+    letter-spacing: 0.1em;
+  }
+  .badge.pass { color: var(--acid); border-color: var(--acid); }
+  .badge.warn { color: var(--warn); border-color: var(--warn); }
+  .badge.crit { color: var(--crit); border-color: var(--crit); }
+  .verdict-box {
+    margin-top: 24px;
+    padding: 16px 20px;
+    border: 1px solid var(--acid);
+    background: rgba(182,255,92,0.05);
+    border-radius: 3px;
+    display: flex;
+    gap: 16px;
+    align-items: flex-start;
+  }
+  .verdict-box .verdict-icon {
+    font-family: 'Inter', sans-serif;
+    font-size: 28px;
+    color: var(--acid);
+    line-height: 1;
+  }
+  .verdict-box .text {
+    font-family: 'Inter', sans-serif;
+    font-size: 14px;
+    line-height: 1.5;
+  }
+  .verdict-box .text strong { color: var(--acid); }
+  .footer-bar {
+    text-align: center;
+    padding: 24px;
+    color: var(--ink-dim);
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    border-top: 1px solid var(--border);
+    margin-top: 32px;
+  }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="left">
+    <span class="dot"></span>
+    <span class="id">PBL-LAB-2099</span>
+    <span>PICKLE BIOASSAY INSTRUMENT</span>
+  </div>
+  <div class="right">
+    <span>v3.14.2</span>
+    <span>CALIBRATED</span>
+    <span id="timestamp">2099-08-17 14:22:07 UTC</span>
+  </div>
+</div>
+
+<main>
+  <aside class="sidebar panel">
+    <div class="panel-head"><span>Batch P-2086</span><span class="tag">ACTIVE</span></div>
+    <div class="panel-body">
+      <dl class="meta-grid">
+        <dt>Operator</dt><dd>M. Brine, PhD</dd>
+        <dt>Protocol</dt><dd>PB-T8 / Rev. 12</dd>
+        <dt>Temp.</dt><dd>3.7 °C ± 0.2</dd>
+        <dt>Brine pH</dt><dd>4.21</dd>
+        <dt>Sample size</dt><dd>n = 8 specimens</dd>
+        <dt>Run time</dt><dd>06:14:33</dd>
+      </dl>
+      <h3>Specimens in run</h3>
+      <div class="specimen-list" id="specimenList">
+        <div class="specimen active" data-id="PKL-001">
+          <span class="id">001</span>
+          <span class="name">Cleveland Kosher Half</span>
+          <span class="score">9.4</span>
+        </div>
+        <div class="specimen" data-id="PKL-002">
+          <span class="id">002</span>
+          <span class="name">Spicy Garlic (Cleveland)</span>
+          <span class="score">8.9</span>
+        </div>
+        <div class="specimen" data-id="PKL-003">
+          <span class="id">003</span>
+          <span class="name">Half-Sour (Route 9)</span>
+          <span class="score">8.5</span>
+        </div>
+        <div class="specimen" data-id="PKL-004">
+          <span class="id">004</span>
+          <span class="name">Classic Vlasic Dill</span>
+          <span class="score">7.8</span>
+        </div>
+        <div class="specimen" data-id="PKL-005">
+          <span class="id">005</span>
+          <span class="name">Bread &amp; Butter</span>
+          <span class="score">7.2</span>
+        </div>
+        <div class="specimen" data-id="PKL-006">
+          <span class="id">006</span>
+          <span class="name">Whole Sour (Co-op)</span>
+          <span class="score">6.8</span>
+        </div>
+        <div class="specimen" data-id="PKL-007">
+          <span class="id">007</span>
+          <span class="name">Hot Mama Dill Chips</span>
+          <span class="score">6.1</span>
+        </div>
+        <div class="specimen" data-id="PKL-008">
+          <span class="id">008</span>
+          <span class="name">Generic Dill Chips</span>
+          <span class="score">5.2</span>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <section class="content">
+    <div class="header-row">
+      <div>
+        <h1>Cleveland Kosher Half</h1>
+        <div class="sub">Specimen PKL-001 · Sample 14-A · Fermented, barrel-aged 11d</div>
+      </div>
+      <div class="v">
+        <div class="big">9.4</div>
+        <div class="lbl">COMPOSITE SCORE</div>
+      </div>
+    </div>
+
+    <div class="metrics">
+      <div class="metric">
+        <div class="lbl">Crunch Index</div>
+        <div class="val">9.8</div>
+        <div class="unit">crisp/sec</div>
+        <div class="bar" style="--w: 98%"></div>
+      </div>
+      <div class="metric">
+        <div class="lbl">Brine Clarity</div>
+        <div class="val">7.2</div>
+        <div class="unit">NTU / cloud-1</div>
+        <div class="bar" style="--w: 72%"></div>
+      </div>
+      <div class="metric">
+        <div class="lbl">Salinity</div>
+        <div class="val">3.4<span style="font-size:14px;color:var(--ink-dim)">%</span></div>
+        <div class="unit">NaCl by mass</div>
+        <div class="bar" style="--w: 68%"></div>
+      </div>
+      <div class="metric">
+        <div class="lbl">Acidity (pH)</div>
+        <div class="val">4.21</div>
+        <div class="unit">target 4.0–4.4</div>
+        <div class="bar" style="--w: 84%; background: var(--dill);"></div>
+      </div>
+    </div>
+
+    <div class="panel waveform-panel">
+      <div class="panel-head"><span>Sensory Waveform · All Specimens</span><span class="tag">P-2086</span></div>
+      <div class="waveform">
+        <svg viewBox="0 0 1000 120" preserveAspectRatio="none">
+          <!-- grid -->
+          <g stroke="#1f2b3a" stroke-width="0.5">
+            <line x1="0" y1="30" x2="1000" y2="30"/>
+            <line x1="0" y1="60" x2="1000" y2="60"/>
+            <line x1="0" y1="90" x2="1000" y2="90"/>
+          </g>
+          <!-- 8 specimens as waveform columns -->
+          <g fill="none" stroke-width="1.5">
+            <path stroke="#b6ff5c" d="M30,90 L30,12 L60,12 L60,90" />
+            <path stroke="#38bdf8" d="M140,90 L140,18 L170,18 L170,90" />
+            <path stroke="#84cc16" d="M250,90 L250,24 L280,24 L280,90" />
+            <path stroke="#c4d2e0" d="M360,90 L360,38 L390,38 L390,90" />
+            <path stroke="#d9b450" d="M470,90 L470,48 L500,48 L500,90" />
+            <path stroke="#c4d2e0" d="M580,90 L580,55 L610,55 L610,90" />
+            <path stroke="#ff5c5c" d="M690,90 L690,65 L720,65 L720,90" />
+            <path stroke="#ff5c5c" d="M800,90 L800,78 L830,78 L830,90" />
+          </g>
+          <!-- baseline -->
+          <line x1="0" y1="90" x2="1000" y2="90" stroke="#2e4159" stroke-width="1"/>
+          <!-- threshold line -->
+          <line x1="0" y1="42" x2="1000" y2="42" stroke="#6b7d92" stroke-width="0.5" stroke-dasharray="4 4"/>
+          <text x="6" y="40" fill="#6b7d92" font-family="JetBrains Mono" font-size="8">PASS THRESHOLD</text>
+        </svg>
+      </div>
+      <div class="waveform-labels">
+        <span>001 KOSHER</span><span>002 SPICY</span><span>003 HALF-SOUR</span><span>004 VLASIC</span>
+        <span>005 B&amp;B</span><span>006 SOUR</span><span>007 HOT</span><span>008 GENERIC</span>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head"><span>Comparative Specimen Table</span><span class="tag">SORTED BY SCORE</span></div>
+      <div style="overflow-x:auto;">
+        <table class="specimens" id="specTable">
+          <thead>
+            <tr>
+              <th>ID</th><th>Specimen</th><th>Crunch</th><th>Salinity</th><th>Acidity</th><th>Aroma</th><th>Score</th><th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="selected" data-id="PKL-001">
+              <td style="color:var(--acid)">001</td>
+              <td>Cleveland Kosher Half</td>
+              <td><div class="cell-bar" style="--w:98%;--c:var(--acid)"></div></td>
+              <td><div class="cell-bar" style="--w:68%;--c:var(--brine)"></div></td>
+              <td><div class="cell-bar" style="--w:84%;--c:var(--dill)"></div></td>
+              <td><div class="cell-bar" style="--w:90%;--c:var(--vinegar)"></div></td>
+              <td style="color:var(--acid);font-weight:700">9.4</td>
+              <td><span class="badge pass">PASS</span></td>
+            </tr>
+            <tr data-id="PKL-002">
+              <td style="color:var(--acid)">002</td>
+              <td>Spicy Garlic (Cleveland)</td>
+              <td><div class="cell-bar" style="--w:88%;--c:var(--acid)"></div></td>
+              <td><div class="cell-bar" style="--w:78%;--c:var(--brine)"></div></td>
+              <td><div class="cell-bar" style="--w:72%;--c:var(--dill)"></div></td>
+              <td><div class="cell-bar" style="--w:94%;--c:var(--vinegar)"></div></td>
+              <td style="color:var(--acid);font-weight:700">8.9</td>
+              <td><span class="badge pass">PASS</span></td>
+            </tr>
+            <tr data-id="PKL-003">
+              <td style="color:var(--acid)">003</td>
+              <td>Half-Sour (Route 9)</td>
+              <td><div class="cell-bar" style="--w:95%;--c:var(--acid)"></div></td>
+              <td><div class="cell-bar" style="--w:55%;--c:var(--brine)"></div></td>
+              <td><div class="cell-bar" style="--w:62%;--c:var(--dill)"></div></td>
+              <td><div class="cell-bar" style="--w:80%;--c:var(--vinegar)"></div></td>
+              <td style="color:var(--acid);font-weight:700">8.5</td>
+              <td><span class="badge pass">PASS</span></td>
+            </tr>
+            <tr data-id="PKL-004">
+              <td style="color:var(--acid)">004</td>
+              <td>Classic Vlasic Dill</td>
+              <td><div class="cell-bar" style="--w:62%;--c:var(--acid)"></div></td>
+              <td><div class="cell-bar" style="--w:80%;--c:var(--brine)"></div></td>
+              <td><div class="cell-bar" style="--w:78%;--c:var(--dill)"></div></td>
+              <td><div class="cell-bar" style="--w:55%;--c:var(--vinegar)"></div></td>
+              <td style="color:var(--brine);font-weight:700">7.8</td>
+              <td><span class="badge pass">PASS</span></td>
+            </tr>
+            <tr data-id="PKL-005">
+              <td style="color:var(--acid)">005</td>
+              <td>Bread &amp; Butter</td>
+              <td><div class="cell-bar" style="--w:48%;--c:var(--acid)"></div></td>
+              <td><div class="cell-bar" style="--w:40%;--c:var(--brine)"></div></td>
+              <td><div class="cell-bar" style="--w:58%;--c:var(--dill)"></div></td>
+              <td><div class="cell-bar" style="--w:62%;--c:var(--vinegar)"></div></td>
+              <td style="color:var(--brine);font-weight:700">7.2</td>
+              <td><span class="badge pass">PASS</span></td>
+            </tr>
+            <tr data-id="PKL-006">
+              <td style="color:var(--acid)">006</td>
+              <td>Whole Sour (Co-op)</td>
+              <td><div class="cell-bar" style="--w:65%;--c:var(--acid)"></div></td>
+              <td><div class="cell-bar" style="--w:75%;--c:var(--brine)"></div></td>
+              <td><div class="cell-bar" style="--w:88%;--c:var(--dill)"></div></td>
+              <td><div class="cell-bar" style="--w:50%;--c:var(--vinegar)"></div></td>
+              <td style="color:var(--brine);font-weight:700">6.8</td>
+              <td><span class="badge pass">PASS</span></td>
+            </tr>
+            <tr data-id="PKL-007">
+              <td style="color:var(--acid)">007</td>
+              <td>Hot Mama Dill Chips</td>
+              <td><div class="cell-bar" style="--w:42%;--c:var(--acid)"></div></td>
+              <td><div class="cell-bar" style="--w:84%;--c:var(--brine)"></div></td>
+              <td><div class="cell-bar" style="--w:52%;--c:var(--dill)"></div></td>
+              <td><div class="cell-bar" style="--w:48%;--c:var(--vinegar)"></div></td>
+              <td style="color:var(--warn);font-weight:700">6.1</td>
+              <td><span class="badge warn">REVIEW</span></td>
+            </tr>
+            <tr data-id="PKL-008">
+              <td style="color:var(--acid)">008</td>
+              <td>Generic Dill Chips</td>
+              <td><div class="cell-bar" style="--w:28%;--c:var(--acid)"></div></td>
+              <td><div class="cell-bar" style="--w:92%;--c:var(--brine)"></div></td>
+              <td><div class="cell-bar" style="--w:46%;--c:var(--dill)"></div></td>
+              <td><div class="cell-bar" style="--w:22%;--c:var(--vinegar)"></div></td>
+              <td style="color:var(--crit);font-weight:700">5.2</td>
+              <td><span class="badge crit">FAIL</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="verdict-box">
+      <div class="verdict-icon">✓</div>
+      <div class="text">
+        <strong>VERDICT: PKL-001 CLEARED FOR COMPETITION.</strong><br>
+        Specimen exceeds composite threshold (8.0) by 17.5%. Crunch index, aroma profile,
+        and salinity all within optimal band. Recommend promotion to championship tier.
+        Generic dill chips (008) flagged for disposal — salinity 92% over baseline.
+      </div>
+    </div>
+  </section>
+</main>
+
+<div class="footer-bar">
+  PBL · PICKLE BIOASSAY LAB · 2099 · ALL RESULTS SUBJECT TO RE-PICKLING
+</div>
+
+<script>
+  // Live timestamp
+  const ts = document.getElementById('timestamp');
+  setInterval(() => {
+    const d = new Date();
+    const pad = n => String(n).padStart(2, '0');
+    // Make it look like 2099 because this is a joke page
+    const fake = `2099-${pad(d.getMonth()+1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())} UTC`;
+    ts.textContent = fake;
+  }, 1000);
+
+  // Specimen click → swap active state, no other fake navigation needed
+  document.querySelectorAll('.specimen').forEach(s => {
+    s.addEventListener('click', () => {
+      document.querySelectorAll('.specimen').forEach(o => o.classList.remove('active'));
+      s.classList.add('active');
+    });
+  });
+</script>
+
+</body>
+</html>

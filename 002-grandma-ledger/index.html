@@ -1,0 +1,434 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Grandma's Pickle Pantry — Tasting Ledger</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Lora:ital,wght@0,400;0,600;1,400&family=Patrick+Hand&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --paper: #f4ecd8;
+    --paper-2: #ebe0c4;
+    --ink: #3a2a18;
+    --ink-light: #6b5238;
+    --rust: #b04a2a;
+    --dill: #6b8e23;
+    --mason: #88a07a;
+    --wax-red: #c8482b;
+    --wax-yellow: #d9b450;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Lora', Georgia, serif;
+    background:
+      repeating-linear-gradient(0deg, transparent 0px, transparent 28px, rgba(58,42,24,0.05) 28px, rgba(58,42,24,0.05) 29px),
+      var(--paper);
+    color: var(--ink);
+    min-height: 100vh;
+    padding: 40px 20px;
+  }
+  .page {
+    max-width: 900px;
+    margin: 0 auto;
+    background: var(--paper);
+    padding: 56px 48px;
+    box-shadow:
+      0 1px 3px rgba(0,0,0,0.1),
+      0 0 0 1px rgba(58,42,24,0.08),
+      inset 0 0 80px rgba(176,74,42,0.04);
+    position: relative;
+  }
+  .page::before, .page::after {
+    content: '';
+    position: absolute;
+    width: 22px; height: 22px;
+    background: radial-gradient(circle, rgba(58,42,24,0.15) 30%, transparent 31%);
+  }
+  .page::before { top: 12px; left: 12px; }
+  .page::after { bottom: 12px; right: 12px; }
+  .stamp {
+    position: absolute;
+    top: 32px; right: 40px;
+    width: 110px; height: 110px;
+    border: 3px solid var(--rust);
+    border-radius: 50%;
+    color: var(--rust);
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    transform: rotate(-12deg);
+    font-family: 'Special Elite', monospace;
+    text-align: center;
+    line-height: 1.1;
+    opacity: 0.85;
+  }
+  .stamp .big {
+    font-size: 22px;
+    letter-spacing: 0.1em;
+    font-weight: bold;
+  }
+  .stamp .small {
+    font-size: 9px;
+    letter-spacing: 0.2em;
+    margin-top: 2px;
+  }
+  h1 {
+    font-family: 'Special Elite', monospace;
+    font-size: 42px;
+    line-height: 1.05;
+    color: var(--ink);
+    margin-bottom: 4px;
+  }
+  .subtitle {
+    font-family: 'Patrick Hand', cursive;
+    font-size: 22px;
+    color: var(--ink-light);
+    margin-bottom: 4px;
+  }
+  .meta {
+    font-family: 'Patrick Hand', cursive;
+    color: var(--ink-light);
+    font-size: 16px;
+    border-bottom: 1.5px dashed var(--ink-light);
+    padding-bottom: 16px;
+    margin-bottom: 28px;
+    display: flex;
+    gap: 24px;
+    flex-wrap: wrap;
+  }
+  .meta span::before { content: '· '; opacity: 0.5; }
+  .meta span:first-child::before { content: ''; }
+  .intro {
+    font-style: italic;
+    font-size: 16px;
+    line-height: 1.6;
+    margin-bottom: 32px;
+    padding: 16px 20px;
+    border-left: 4px solid var(--dill);
+    background: var(--paper-2);
+  }
+  h2 {
+    font-family: 'Special Elite', monospace;
+    font-size: 24px;
+    color: var(--ink);
+    margin: 32px 0 12px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  h2::before {
+    content: '';
+    width: 30px; height: 2px;
+    background: var(--rust);
+  }
+  table.ledger {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 16px;
+    font-size: 14px;
+  }
+  table.ledger thead th {
+    font-family: 'Patrick Hand', cursive;
+    text-align: left;
+    padding: 8px 10px;
+    background: var(--paper-2);
+    color: var(--ink);
+    font-size: 16px;
+    border-bottom: 2px solid var(--ink);
+  }
+  table.ledger tbody td {
+    padding: 12px 10px;
+    border-bottom: 1px dashed var(--ink-light);
+    vertical-align: middle;
+  }
+  table.ledger tbody tr:hover {
+    background: rgba(176,74,42,0.05);
+  }
+  table.ledger tbody tr.top-pick {
+    background: rgba(107,142,35,0.08);
+  }
+  table.ledger tbody tr.top-pick td:first-child {
+    border-left: 3px solid var(--dill);
+  }
+  .name {
+    font-family: 'Patrick Hand', cursive;
+    font-size: 18px;
+  }
+  .jar {
+    width: 32px; height: 38px;
+    border: 2px solid var(--ink);
+    border-radius: 6px 6px 4px 4px;
+    background: linear-gradient(180deg, var(--mason) 0%, #b8c7a8 100%);
+    position: relative;
+    margin: 0 auto;
+  }
+  .jar::before {
+    content: '';
+    position: absolute;
+    top: -8px; left: 4px;
+    width: 24px; height: 10px;
+    background: var(--wax-red);
+    border-radius: 3px;
+  }
+  .jar.spicy::before { background: var(--rust); }
+  .jar.sweet::before { background: var(--wax-yellow); }
+  .stars {
+    color: var(--wax-yellow);
+    font-size: 18px;
+    letter-spacing: 1px;
+  }
+  .stars .dim { color: rgba(58,42,24,0.2); }
+  .score {
+    font-family: 'Special Elite', monospace;
+    font-size: 22px;
+    color: var(--rust);
+    text-align: right;
+  }
+  .notes {
+    font-style: italic;
+    color: var(--ink-light);
+    font-size: 13px;
+    max-width: 220px;
+  }
+  .rank-medal {
+    display: inline-block;
+    width: 28px; height: 28px;
+    border-radius: 50%;
+    text-align: center;
+    line-height: 28px;
+    font-family: 'Special Elite', monospace;
+    font-weight: bold;
+    color: white;
+  }
+  .rank-1 { background: #d4a017; }
+  .rank-2 { background: #9aa1a8; }
+  .rank-3 { background: #b87333; }
+  .tasting-note {
+    background: var(--paper-2);
+    padding: 20px 24px;
+    margin: 24px 0;
+    border: 1px solid var(--ink-light);
+    font-family: 'Patrick Hand', cursive;
+    font-size: 18px;
+    line-height: 1.5;
+    transform: rotate(-0.5deg);
+  }
+  .tasting-note .sig {
+    text-align: right;
+    margin-top: 12px;
+    font-size: 16px;
+    color: var(--ink-light);
+  }
+  .recipe {
+    margin-top: 12px;
+    padding: 16px;
+    border: 2px dashed var(--dill);
+    background: rgba(107,142,35,0.05);
+  }
+  .recipe h3 {
+    font-family: 'Special Elite', monospace;
+    color: var(--dill);
+    margin-bottom: 8px;
+    font-size: 18px;
+  }
+  .recipe ol {
+    margin-left: 24px;
+    font-size: 14px;
+    line-height: 1.7;
+  }
+  footer {
+    margin-top: 48px;
+    text-align: center;
+    font-family: 'Patrick Hand', cursive;
+    color: var(--ink-light);
+    font-size: 14px;
+    border-top: 1.5px dashed var(--ink-light);
+    padding-top: 16px;
+  }
+  .ledger-controls {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 16px;
+    flex-wrap: wrap;
+  }
+  .ledger-controls button {
+    font-family: 'Patrick Hand', cursive;
+    background: var(--paper-2);
+    border: 1.5px solid var(--ink);
+    padding: 6px 14px;
+    cursor: pointer;
+    font-size: 15px;
+    color: var(--ink);
+    transition: all 0.15s;
+  }
+  .ledger-controls button:hover { background: var(--ink); color: var(--paper); }
+  .ledger-controls button.active { background: var(--rust); color: var(--paper); border-color: var(--rust); }
+  @media (max-width: 640px) {
+    .page { padding: 32px 20px; }
+    .stamp { width: 80px; height: 80px; top: 16px; right: 16px; }
+    .stamp .big { font-size: 16px; }
+    table.ledger { font-size: 12px; }
+    .notes { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="page">
+  <div class="stamp">
+    <div class="big">GRADE</div>
+    <div class="big">A+</div>
+    <div class="small">· 1924 ·</div>
+  </div>
+
+  <h1>Pickle Pantry Ledger</h1>
+  <div class="subtitle">The Annual Sunday Tasting — entries 1 through 8</div>
+  <div class="meta">
+    <span>Recorded Aug 17</span>
+    <span>Kitchen Window Sill</span>
+    <span>Tasters: 6</span>
+    <span>Total Samples: 8</span>
+  </div>
+
+  <p class="intro">
+    Another Sunday, another row of jars. This year we tried eight different pickles from the Co-op,
+    cousin Marlene's garden, and that one farm stand off Route 9. Everyone tasted blind.
+    Nobody knew which was which. The votes are in. Below is the official ledger —
+    do not argue with Grandma.
+  </p>
+
+  <div class="ledger-controls">
+    <button class="active" data-sort="rank">By Rank</button>
+    <button data-sort="snap">By Crunch</button>
+    <button data-sort="salt">By Saltiness</button>
+  </div>
+
+  <h2>The Standings</h2>
+  <table class="ledger" id="ledger">
+    <thead>
+      <tr>
+        <th>#</th>
+        <th>Jar</th>
+        <th>Name</th>
+        <th>Stars</th>
+        <th>Score</th>
+        <th>Notes</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr class="top-pick" data-snap="9" data-salt="6">
+        <td><span class="rank-medal rank-1">1</span></td>
+        <td><div class="jar"></div></td>
+        <td><div class="name">Cleveland Kosher Half</div></td>
+        <td><span class="stars">★★★★★</span></td>
+        <td><div class="score">94</div></td>
+        <td class="notes">"A real crunch. Cloudy brine. Tastes like a New York deli counter."</td>
+      </tr>
+      <tr data-snap="8" data-salt="7">
+        <td><span class="rank-medal rank-2">2</span></td>
+        <td><div class="jar spicy"></div></td>
+        <td><div class="name">Spicy Garlic From Cleveland</div></td>
+        <td><span class="stars">★★★★<span class="dim">★</span></span></td>
+        <td><div class="score">89</div></td>
+        <td class="notes">"Cousin Marlene's recipe. The heat sneaks up. Dangerous."</td>
+      </tr>
+      <tr data-snap="10" data-salt="4">
+        <td><span class="rank-medal rank-3">3</span></td>
+        <td><div class="jar"></div></td>
+        <td><div class="name">Half-Sour (Route 9 Farm)</div></td>
+        <td><span class="stars">★★★★<span class="dim">★</span></span></td>
+        <td><div class="score">85</div></td>
+        <td class="notes">"Snappiest of the bunch. Light, fresh. Eat with a sandwich."</td>
+      </tr>
+      <tr data-snap="6" data-salt="8">
+        <td><span class="rank-medal">4</span></td>
+        <td><div class="jar"></div></td>
+        <td><div class="name">Classic Vlasic Dill</div></td>
+        <td><span class="stars">★★★<span class="dim">★★</span></span></td>
+        <td><div class="score">78</div></td>
+        <td class="notes">"Reliable. What you'd expect. Grandpa nodded approvingly."</td>
+      </tr>
+      <tr data-snap="5" data-salt="9">
+        <td><span class="rank-medal">5</span></td>
+        <td><div class="jar sweet"></div></td>
+        <td><div class="name">Bread &amp; Butter</div></td>
+        <td><span class="stars">★★★<span class="dim">★★</span></span></td>
+        <td><div class="score">72</div></td>
+        <td class="notes">"Sweet. The kids liked these. Not a competition entry — honorary."</td>
+      </tr>
+      <tr data-snap="7" data-salt="5">
+        <td><span class="rank-medal">6</span></td>
+        <td><div class="jar"></div></td>
+        <td><div class="name">Whole Sour (Co-op)</td>
+        <td><span class="stars">★★★<span class="dim">★★</span></span></td>
+        <td><div class="score">68</div></td>
+        <td class="notes">"Tangy. Good with potato salad. Sour enough to pucker."</td>
+      </tr>
+      <tr data-snap="4" data-salt="8">
+        <td><span class="rank-medal">7</span></td>
+        <td><div class="jar spicy"></div></td>
+        <td><div class="name">Hot Mama Dill Chips</div></td>
+        <td><span class="stars">★★<span class="dim">★★★</span></span></td>
+        <td><div class="score">61</div></td>
+        <td class="notes">"More heat than flavor. Bob coughed three times."</td>
+      </tr>
+      <tr data-snap="3" data-salt="10">
+        <td><span class="rank-medal">8</span></td>
+        <td><div class="jar"></div></td>
+        <td><div class="name">Dill Pickle Chips (generic)</td></td>
+        <td><span class="stars">★★<span class="dim">★★★</span></span></td>
+        <td><div class="score">52</div></td>
+        <td class="notes">"Mushy. Tastes like a gas station. Even the dog walked away."</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="tasting-note">
+    The Cleveland Kosher Half wins on pure character. Cloudy brine tells you it's the real kind —
+    fermented in the barrel, not cooked in vinegar. Cousin Marlene's spicy entry came within a
+    pickle of winning. We're putting her recipe in the church cookbook.
+    <div class="sig">— Grandma, with love</div>
+  </div>
+
+  <div class="recipe">
+    <h3>Marlene's Spicy Garlic Brine (winner-adjacent)</h3>
+    <ol>
+      <li>2 quarts filtered water, ½ cup pickling salt</li>
+      <li>6 garlic cloves, smashed</li>
+      <li>2 dried chili de árbol, 1 tsp red pepper flakes</li>
+      <li>1 tbsp whole peppercorns, 4 dill flower heads</li>
+      <li>Pack cucumbers tight. Pour brine. Lid on. Wait 5 days. Do not peek.</li>
+    </ol>
+  </div>
+
+  <footer>
+    Recorded in the family ledger · Do not lend this book to the neighbors
+  </footer>
+</div>
+
+<script>
+  // Sort toggling
+  const rows = Array.from(document.querySelectorAll('#ledger tbody tr'));
+  const originalOrder = rows.slice();
+  document.querySelectorAll('.ledger-controls button').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.ledger-controls button').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      const mode = btn.dataset.sort;
+      const tbody = document.querySelector('#ledger tbody');
+      let sorted;
+      if (mode === 'rank') {
+        sorted = originalOrder.slice();
+      } else if (mode === 'snap') {
+        sorted = rows.slice().sort((a, b) => parseInt(b.dataset.snap) - parseInt(a.dataset.snap));
+      } else {
+        sorted = rows.slice().sort((a, b) => parseInt(b.dataset.salt) - parseInt(a.dataset.salt));
+      }
+      sorted.forEach(r => tbody.appendChild(r));
+    });
+  });
+</script>
+
+</body>
+</html>

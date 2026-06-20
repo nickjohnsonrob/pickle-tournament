@@ -1,0 +1,446 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pickle Tournament — Three Takes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700;900&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0f1419;
+    --panel: #1a2330;
+    --panel-2: #243140;
+    --border: #2e4159;
+    --ink: #e8eef5;
+    --ink-dim: #8da0b6;
+    --acid: #b6ff5c;
+    --brine: #38bdf8;
+    --wood: #f4d35e;
+    --rust: #ff7a45;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Inter', system-ui, sans-serif;
+    background:
+      radial-gradient(ellipse at 50% -20%, rgba(132,204,22,0.08) 0%, transparent 60%),
+      var(--bg);
+    color: var(--ink);
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+  }
+  header {
+    text-align: center;
+    padding: 80px 24px 40px;
+  }
+  header .eyebrow {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    letter-spacing: 0.3em;
+    color: var(--acid);
+    margin-bottom: 16px;
+  }
+  header h1 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(56px, 9vw, 110px);
+    line-height: 0.95;
+    letter-spacing: 0.01em;
+    color: var(--ink);
+  }
+  header h1 .accent { color: var(--wood); }
+  header .sub {
+    margin-top: 16px;
+    font-size: 17px;
+    color: var(--ink-dim);
+    max-width: 580px;
+    margin-left: auto;
+    margin-right: auto;
+    line-height: 1.5;
+  }
+  .grid {
+    max-width: 1200px;
+    margin: 32px auto 0;
+    padding: 0 24px;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+  }
+  @media (max-width: 900px) { .grid { grid-template-columns: 1fr; } }
+
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+    text-decoration: none;
+    color: inherit;
+    transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s;
+    display: flex;
+    flex-direction: column;
+  }
+  .card:hover {
+    transform: translateY(-4px);
+    border-color: var(--acid);
+    box-shadow: 0 12px 32px rgba(0,0,0,0.4);
+  }
+  .card .preview {
+    height: 200px;
+    overflow: hidden;
+    position: relative;
+    border-bottom: 1px solid var(--border);
+  }
+  .card .preview .label {
+    position: absolute;
+    top: 12px; left: 12px;
+    background: rgba(0,0,0,0.7);
+    padding: 4px 10px;
+    border-radius: 4px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    color: var(--acid);
+    z-index: 2;
+  }
+  /* Variant 1 — bracket preview */
+  .preview.bracket {
+    background:
+      radial-gradient(ellipse at top, #1a5d2c 0%, #143f1d 60%, #061209 100%);
+    position: relative;
+  }
+  .preview.bracket::before {
+    content: '';
+    position: absolute; inset: 0;
+    background:
+      linear-gradient(90deg, transparent 49.7%, rgba(255,255,255,0.08) 49.7%, rgba(255,255,255,0.08) 50.3%, transparent 50.3%),
+      radial-gradient(circle at 50% 50%, transparent 18%, rgba(255,255,255,0.1) 18.1%, rgba(255,255,255,0.1) 19%, transparent 19.1%);
+  }
+  .preview.bracket .mini-bracket {
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+    width: 70%;
+  }
+  .mini-bracket .cell {
+    background: #fafaf3;
+    height: 14px;
+    border-radius: 2px;
+    box-shadow: 0 1px 0 var(--wood);
+  }
+  .mini-bracket .cell.winner { background: #84cc16; }
+
+  /* Variant 2 — ledger preview */
+  .preview.ledger {
+    background: #f4ecd8;
+    padding: 20px;
+    position: relative;
+  }
+  .preview.ledger::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: repeating-linear-gradient(0deg, transparent 0px, transparent 14px, rgba(58,42,24,0.08) 14px, rgba(58,42,24,0.08) 15px);
+    pointer-events: none;
+  }
+  .preview.ledger .lines {
+    position: relative;
+    z-index: 1;
+    color: #3a2a18;
+    font-family: 'Georgia', serif;
+  }
+  .preview.ledger .lines .h {
+    font-family: 'Courier New', monospace;
+    font-size: 16px;
+    font-weight: bold;
+    margin-bottom: 10px;
+  }
+  .preview.ledger .lines .row {
+    height: 10px;
+    background: rgba(58,42,24,0.12);
+    border-radius: 1px;
+    margin-bottom: 6px;
+  }
+  .preview.ledger .lines .row:nth-child(3) { width: 90%; }
+  .preview.ledger .lines .row:nth-child(4) { width: 75%; }
+  .preview.ledger .lines .row:nth-child(5) { width: 85%; background: rgba(107,142,35,0.3); }
+
+  /* Variant 3 — lab preview */
+  .preview.lab {
+    background:
+      linear-gradient(rgba(45,65,89,0.06) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(45,65,89,0.06) 1px, transparent 1px),
+      var(--bg);
+    background-size: 16px 16px;
+    padding: 14px;
+    color: var(--ink);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9px;
+  }
+  .preview.lab .lab-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 8px;
+  }
+  .preview.lab .lab-row .dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--acid);
+    box-shadow: 0 0 6px var(--acid);
+  }
+  .preview.lab .bar {
+    height: 4px;
+    background: rgba(45,65,89,0.6);
+    margin: 3px 0;
+    border-radius: 1px;
+    position: relative;
+    overflow: hidden;
+  }
+  .preview.lab .bar::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    width: var(--w, 50%);
+    background: var(--acid);
+  }
+  .preview.lab .grid-num {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 4px;
+    margin-top: 10px;
+  }
+  .preview.lab .grid-num > div {
+    background: rgba(36,49,64,0.5);
+    padding: 4px;
+    border-radius: 2px;
+    text-align: center;
+    color: var(--acid);
+    font-size: 10px;
+  }
+
+  .card .body {
+    padding: 20px 22px 22px;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+  }
+  .card h2 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 28px;
+    letter-spacing: 0.02em;
+    margin-bottom: 4px;
+  }
+  .card .vnum {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    color: var(--acid);
+    margin-bottom: 8px;
+  }
+  .card p {
+    font-size: 14px;
+    color: var(--ink-dim);
+    line-height: 1.5;
+    margin-bottom: 16px;
+    flex: 1;
+  }
+  .card .tags {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .card .tag {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    padding: 3px 8px;
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    color: var(--ink-dim);
+  }
+  .card .open-link {
+    margin-top: 16px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: var(--acid);
+    font-weight: 500;
+  }
+  .card .open-link::after {
+    content: '→';
+    transition: transform 0.15s;
+  }
+  .card:hover .open-link::after { transform: translateX(4px); }
+
+  .compare {
+    max-width: 1100px;
+    margin: 64px auto 0;
+    padding: 0 24px;
+  }
+  .compare h2 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 32px;
+    letter-spacing: 0.05em;
+    margin-bottom: 20px;
+    color: var(--ink);
+  }
+  .compare .tbl {
+    width: 100%;
+    border-collapse: collapse;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    overflow: hidden;
+    font-size: 13px;
+  }
+  .compare th, .compare td {
+    text-align: left;
+    padding: 12px 14px;
+    border-bottom: 1px solid var(--border);
+  }
+  .compare th {
+    background: var(--panel-2);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    color: var(--acid);
+    text-transform: uppercase;
+  }
+  .compare tbody tr:last-child td { border-bottom: none; }
+  .compare tbody tr:hover { background: rgba(132,204,22,0.03); }
+  .compare td:first-child {
+    font-family: 'JetBrains Mono', monospace;
+    color: var(--ink-dim);
+    font-size: 12px;
+    width: 140px;
+  }
+
+  footer {
+    max-width: 1100px;
+    margin: 64px auto 0;
+    padding: 32px 24px;
+    text-align: center;
+    color: var(--ink-dim);
+    font-size: 12px;
+    border-top: 1px solid var(--border);
+  }
+  footer a { color: var(--acid); text-decoration: none; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="eyebrow">// DESIGN SPIKE · 2026</div>
+  <h1>THE GREAT <span class="acid" style="color:var(--wood);">PICKLE</span> TOURNAMENT</h1>
+  <p class="sub">Three wildly different design takes on the same idea — a pickle taste-test leaderboard. Built as a sketch exercise to compare visual directions side by side. Click any variant to see it live.</p>
+</header>
+
+<section class="grid">
+  <a class="card" href="./001-briny-bracket/index.html">
+    <div class="preview bracket">
+      <div class="label">001 / BRACKET</div>
+      <div class="mini-bracket">
+        <div class="cell winner"></div><div class="cell"></div>
+        <div class="cell"></div><div class="cell winner"></div>
+        <div class="cell winner"></div><div class="cell"></div>
+        <div class="cell"></div><div class="cell"></div>
+        <div class="cell"></div><div class="cell winner"></div>
+        <div class="cell winner"></div><div class="cell"></div>
+      </div>
+    </div>
+    <div class="body">
+      <div class="vnum">VARIANT 001</div>
+      <h2>Briny Madness</h2>
+      <p>March-Madness-meets-Mason-jar. A tournament bracket with live scoreboard, ticker, and champion banner. Sports broadcast energy.</p>
+      <div class="tags">
+        <span class="tag">Bebas Neue</span>
+        <span class="tag">Sports UI</span>
+        <span class="tag">Interactive bracket</span>
+      </div>
+      <div class="open-link">View variant</div>
+    </div>
+  </a>
+
+  <a class="card" href="./002-grandma-ledger/index.html">
+    <div class="preview ledger">
+      <div class="label" style="color:#b04a2a;background:rgba(255,255,255,0.7);">002 / LEDGER</div>
+      <div class="lines">
+        <div class="h">Pickle Pantry Ledger</div>
+        <div class="row" style="width:95%"></div>
+        <div class="row" style="width:88%"></div>
+        <div class="row" style="width:92%"></div>
+        <div class="row"></div>
+      </div>
+    </div>
+    <div class="body">
+      <div class="vnum">VARIANT 002</div>
+      <h2>Grandma's Pantry</h2>
+      <p>A family ledger on ruled paper, with a hand-stamped seal, handwritten notes, and Marlene's spicy garlic brine recipe tucked at the bottom.</p>
+      <div class="tags">
+        <span class="tag">Special Elite</span>
+        <span class="tag">Editorial</span>
+        <span class="tag">Sortable</span>
+      </div>
+      <div class="open-link">View variant</div>
+    </div>
+  </a>
+
+  <a class="card" href="./003-lab-report/index.html">
+    <div class="preview lab">
+      <div class="label">003 / LAB</div>
+      <div class="lab-row">
+        <div class="dot"></div>
+        <span style="color:var(--acid)">PBL-LAB-2099</span>
+      </div>
+      <div style="color:var(--ink-dim);font-size:8px;letter-spacing:0.1em;">CRUNCH INDEX</div>
+      <div class="bar" style="--w:92%"></div>
+      <div style="color:var(--ink-dim);font-size:8px;letter-spacing:0.1em;margin-top:6px;">SALINITY</div>
+      <div class="bar" style="--w:68%"></div>
+      <div class="grid-num">
+        <div>9.4</div><div>8.9</div><div>8.5</div><div>7.8</div>
+      </div>
+    </div>
+    <div class="body">
+      <div class="vnum">VARIANT 003</div>
+      <h2>Bioassay Lab 2099</h2>
+      <p>A clinical sci-fi instrument readout. Crunch Index, Brine Clarity, Salinity, Acidity — every pickle under the microscope with a verdict.</p>
+      <div class="tags">
+        <span class="tag">JetBrains Mono</span>
+        <span class="tag">Dark / data-dense</span>
+        <span class="tag">Live timestamp</span>
+      </div>
+      <div class="open-link">View variant</div>
+    </div>
+  </a>
+</section>
+
+<section class="compare">
+  <h2>Head-to-head</h2>
+  <table class="tbl">
+    <thead>
+      <tr>
+        <th></th>
+        <th>Briny Madness</th>
+        <th>Grandma's Pantry</th>
+        <th>Bioassay Lab 2099</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td>Vibe</td><td>Sports broadcast</td><td>Family heirloom</td><td>Sci-fi instrument</td></tr>
+      <tr><td>Type system</td><td>Bebas + Inter</td><td>Special Elite + Lora</td><td>JetBrains Mono</td></tr>
+      <tr><td>Strongest at</td><td>Momentum, shareability</td><td>Charm, memorability</td><td>Density, credibility</td></tr>
+      <tr><td>Best for</td><td>A real tournament</td><td>A family tradition</td><td>A science newsletter</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<footer>
+  <a href="https://github.com/nickjohnsonrob/pickle-tournament">View source on GitHub</a> · Built with Hermes · Three takes, one jar of pickles
+</footer>
+
+</body>
+</html>

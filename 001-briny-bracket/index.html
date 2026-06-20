@@ -1,0 +1,341 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BRINY MADNESS — The Pickle Tournament</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --court-green: #1a5d2c;
+    --court-green-2: #143f1d;
+    --wood: #f4d35e;
+    --wood-dark: #c9a82a;
+    --brine: #2dd4bf;
+    --dill: #84cc16;
+    --ink: #0a0a0a;
+    --paper: #fafaf3;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Inter', system-ui, sans-serif;
+    background:
+      radial-gradient(ellipse at top, var(--court-green) 0%, var(--court-green-2) 60%, #061209 100%);
+    color: var(--paper);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+  /* Court lines */
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background:
+      linear-gradient(90deg, transparent 49.7%, rgba(255,255,255,0.06) 49.7%, rgba(255,255,255,0.06) 50.3%, transparent 50.3%),
+      linear-gradient(0deg, transparent 49.7%, rgba(255,255,255,0.06) 49.7%, rgba(255,255,255,0.06) 50.3%, transparent 50.3%),
+      radial-gradient(circle at 50% 50%, transparent 22%, rgba(255,255,255,0.08) 22.1%, rgba(255,255,255,0.08) 23%, transparent 23.1%);
+    pointer-events: none;
+    z-index: 0;
+  }
+  header {
+    position: relative; z-index: 1;
+    text-align: center;
+    padding: 48px 24px 32px;
+    border-bottom: 4px solid var(--wood);
+  }
+  header .eyebrow {
+    font-family: 'Bebas Neue', sans-serif;
+    letter-spacing: 0.4em;
+    color: var(--wood);
+    font-size: 14px;
+    margin-bottom: 8px;
+  }
+  header h1 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(56px, 11vw, 140px);
+    letter-spacing: 0.02em;
+    line-height: 0.9;
+    color: var(--paper);
+    text-shadow: 0 4px 0 var(--wood-dark), 0 6px 20px rgba(0,0,0,0.5);
+  }
+  header h1 .accent { color: var(--brine); }
+  header .sub {
+    margin-top: 16px;
+    font-size: 14px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: rgba(250,250,243,0.7);
+  }
+  .scoreboard {
+    position: relative; z-index: 1;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0;
+    border-bottom: 2px solid var(--wood);
+    background: rgba(0,0,0,0.3);
+  }
+  .scoreboard > div {
+    padding: 18px 16px;
+    border-right: 1px solid rgba(244,211,94,0.3);
+    text-align: center;
+  }
+  .scoreboard > div:last-child { border-right: none; }
+  .scoreboard .num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 40px;
+    color: var(--brine);
+    line-height: 1;
+  }
+  .scoreboard .lbl {
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: rgba(250,250,243,0.6);
+    margin-top: 4px;
+  }
+  main {
+    position: relative; z-index: 1;
+    padding: 40px 24px 80px;
+    max-width: 1400px;
+    margin: 0 auto;
+  }
+  .bracket-wrap { overflow-x: auto; padding-bottom: 20px; }
+  .bracket {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 0;
+    min-width: 1000px;
+  }
+  .round-label {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 22px;
+    letter-spacing: 0.15em;
+    color: var(--wood);
+    text-align: center;
+    padding: 0 0 12px;
+    border-bottom: 2px solid var(--wood);
+    margin-bottom: 16px;
+  }
+  .round { display: flex; flex-direction: column; justify-content: space-around; gap: 16px; padding: 0 12px; }
+  .match {
+    background: var(--paper);
+    color: var(--ink);
+    border: 2px solid var(--wood);
+    border-radius: 4px;
+    overflow: hidden;
+    box-shadow: 4px 4px 0 var(--ink);
+    transition: transform 0.15s;
+  }
+  .match:hover { transform: translate(-2px, -2px); box-shadow: 6px 6px 0 var(--ink); }
+  .match .seed {
+    position: absolute;
+    background: var(--ink);
+    color: var(--wood);
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 14px;
+    padding: 2px 8px;
+    border-radius: 2px;
+    margin: 6px;
+  }
+  .pickle {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 10px 12px 10px 36px;
+    border-bottom: 1px solid #e5e5d8;
+    cursor: pointer;
+    position: relative;
+    font-size: 14px;
+    font-weight: 500;
+  }
+  .pickle:last-child { border-bottom: none; }
+  .pickle:hover { background: #fffceb; }
+  .pickle.winner { background: var(--dill); color: var(--ink); font-weight: 700; }
+  .pickle.winner::after {
+    content: '★';
+    position: absolute;
+    right: 10px;
+    color: var(--ink);
+    font-size: 16px;
+  }
+  .pickle .score { font-family: 'Bebas Neue', sans-serif; font-size: 18px; color: var(--court-green); }
+  .pickle.winner .score { color: var(--ink); }
+  .final-banner {
+    margin-top: 48px;
+    background: linear-gradient(135deg, var(--wood) 0%, var(--wood-dark) 100%);
+    color: var(--ink);
+    padding: 32px;
+    text-align: center;
+    border: 4px solid var(--ink);
+    box-shadow: 8px 8px 0 var(--ink);
+  }
+  .final-banner .label {
+    font-family: 'Bebas Neue', sans-serif;
+    letter-spacing: 0.3em;
+    font-size: 16px;
+  }
+  .final-banner .winner-name {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(48px, 7vw, 80px);
+    line-height: 1;
+    margin: 8px 0;
+    text-shadow: 2px 2px 0 rgba(0,0,0,0.2);
+  }
+  .final-banner .quote {
+    font-style: italic;
+    margin-top: 12px;
+    font-size: 15px;
+    opacity: 0.8;
+  }
+  .ticker {
+    margin-top: 32px;
+    background: var(--ink);
+    border: 2px solid var(--wood);
+    padding: 12px 0;
+    overflow: hidden;
+    font-family: 'Bebas Neue', sans-serif;
+    letter-spacing: 0.15em;
+  }
+  .ticker-track {
+    display: inline-block;
+    white-space: nowrap;
+    animation: tick 40s linear infinite;
+    color: var(--brine);
+  }
+  .ticker-track span { margin: 0 32px; }
+  .ticker-track .live { color: #ef4444; }
+  @keyframes tick {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
+  footer {
+    position: relative; z-index: 1;
+    text-align: center;
+    padding: 24px;
+    font-size: 11px;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: rgba(250,250,243,0.4);
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="eyebrow">Est. 2026 · Bracket 16</div>
+  <h1>BRINY <span class="accent">MADNESS</span></h1>
+  <div class="sub">The Official Pickle Tournament of the People</div>
+</header>
+
+<div class="scoreboard">
+  <div><div class="num">16</div><div class="lbl">Contenders</div></div>
+  <div><div class="num">847</div><div class="lbl">Tasters Voted</div></div>
+  <div><div class="num">4</div><div class="lbl">Rounds</div></div>
+  <div><div class="num" id="liveVoters">214</div><div class="lbl">Judging Now</div></div>
+</div>
+
+<main>
+  <div class="bracket-wrap">
+    <div class="bracket">
+      <div class="round">
+        <div class="round-label">Round 1</div>
+        <div class="match" data-match="1">
+          <div class="pickle" data-pickle="dill-h"><span>Classic Dill</span><span class="score">78</span></div>
+          <div class="pickle" data-pickle="sweet-h"><span>Sweet Gherkin</span><span class="score">61</span></div>
+        </div>
+        <div class="match" data-match="2">
+          <div class="pickle" data-pickle="kosher"><span>Kosher Half</span><span class="score">82</span></div>
+          <div class="pickle" data-pickle="bread"><span>Bread &amp; Butter</span><span class="score">69</span></div>
+        </div>
+        <div class="match" data-match="3">
+          <div class="pickle" data-pickle="spicy"><span>Spicy Garlic</span><span class="score">91</span></div>
+          <div class="pickle" data-pickle="lemon"><span>Lemon Dill</span><span class="score">74</span></div>
+        </div>
+        <div class="match" data-match="4">
+          <div class="pickle" data-pickle="half"><span>Half Sour</span><span class="score">88</span></div>
+          <div class="pickle" data-pickle="whole"><span>Whole Sour</span><span class="score">72</span></div>
+        </div>
+      </div>
+
+      <div class="round">
+        <div class="round-label">Quarterfinals</div>
+        <div class="match" data-match="5">
+          <div class="pickle"><span>Classic Dill</span><span class="score">64</span></div>
+          <div class="pickle winner"><span>Kosher Half</span><span class="score">71</span></div>
+        </div>
+        <div class="match" data-match="6">
+          <div class="pickle winner"><span>Spicy Garlic</span><span class="score">83</span></div>
+          <div class="pickle"><span>Half Sour</span><span class="score">58</span></div>
+        </div>
+      </div>
+
+      <div class="round">
+        <div class="round-label">Semifinal</div>
+        <div class="match" data-match="7">
+          <div class="pickle"><span>Kosher Half</span><span class="score">49</span></div>
+          <div class="pickle winner"><span>Spicy Garlic</span><span class="score">76</span></div>
+        </div>
+      </div>
+
+      <div class="round">
+        <div class="round-label">Final</div>
+        <div class="match" data-match="8">
+          <div class="pickle winner"><span>Spicy Garlic</span><span class="score">—</span></div>
+        </div>
+      </div>
+
+      <div class="round">
+        <div class="round-label">Champion</div>
+        <div style="background:var(--brine);color:var(--ink);padding:20px;text-align:center;border:2px solid var(--wood);">
+          <div style="font-family:'Bebas Neue';letter-spacing:0.2em;font-size:12px;">🏆 CHAMPION</div>
+          <div style="font-family:'Bebas Neue';font-size:28px;line-height:1.1;margin-top:6px;">Spicy Garlic</div>
+          <div style="font-size:11px;margin-top:6px;opacity:0.7;">From Cleveland, OH</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="ticker">
+    <div class="ticker-track">
+      <span><span class="live">● LIVE</span> Spicy Garlic takes the crown in 4-0 sweep</span>
+      <span>Kosher Half bows out with grace</span>
+      <span>Tasters report "real heat, real garlicky finish"</span>
+      <span>Next season signups open Monday</span>
+      <span>Half Sour fans demand recount committee</span>
+      <span><span class="live">● LIVE</span> Spicy Garlic takes the crown in 4-0 sweep</span>
+      <span>Kosher Half bows out with grace</span>
+      <span>Tasters report "real heat, real garlicky finish"</span>
+      <span>Next season signups open Monday</span>
+      <span>Half Sour fans demand recount committee</span>
+    </div>
+  </div>
+
+  <div class="final-banner">
+    <div class="label">2026 CHAMPION</div>
+    <div class="winner-name">🌶️ SPICY GARLIC 🌶️</div>
+    <div class="quote">"An upset for the ages. Nobody saw Cleveland coming." — Herb A. Critic, NY Brine Times</div>
+  </div>
+</main>
+
+<footer>Briny Madness · A wholly unofficial pickle tournament · © 2026</footer>
+
+<script>
+  // Interactive: click any pickle in round 1 to advance them as winner
+  document.querySelectorAll('.round:first-of-type .match').forEach(match => {
+    match.querySelectorAll('.pickle').forEach(p => {
+      p.addEventListener('click', () => {
+        match.querySelectorAll('.pickle').forEach(o => o.classList.remove('winner'));
+        p.classList.add('winner');
+      });
+    });
+  });
+
+  // Live voter counter pulses
+  const lv = document.getElementById('liveVoters');
+  setInterval(() => {
+    const drift = Math.floor(Math.random() * 11) - 5;
+    lv.textContent = Math.max(180, Math.min(260, parseInt(lv.textContent) + drift));
+  }, 1800);
+</script>
+
+</body>
+</html>
